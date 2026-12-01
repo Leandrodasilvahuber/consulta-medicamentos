@@ -215,6 +215,10 @@ async function chaosState() {
   };
 }
 
+// demo pública: o caos sempre se desfaz sozinho em no máximo 2 minutos
+const CHAOS_ACTIONS = ['kill', 'restart', 'pause', 'stop'];
+const chaosSecs = (v) => Math.min(Math.max(Number(v) || 30, 1), 120);
+
 async function pickContainers(service, which = 'random') {
   const list = (await docker.containers()).filter((c) => c.service === service);
   if (!list.length) throw new HttpError(404, `serviço ${service} sem containers`);
@@ -281,11 +285,13 @@ const routes = {
   },
   // infraestrutura: kill / restart / pause temporário de réplicas
   'POST /chaos/container': async ({ body }) => {
-    const targets = await pickContainers(body.service, body.which);
+    // o verbo vai direto para a API do Docker (POST /containers/<id>/<verbo>): só os do laboratório
     const act = body.action || 'kill';
+    if (!CHAOS_ACTIONS.includes(act)) throw new HttpError(422, `ação inválida: use ${CHAOS_ACTIONS.join(', ')}`);
+    const targets = await pickContainers(body.service, body.which);
     for (const c of targets) await docker.action(c.id, act);
     if (act === 'pause' || act === 'stop' || act === 'kill') {
-      const secs = Number(body.durationSec) || 30;
+      const secs = chaosSecs(body.durationSec);
       setTimeout(() => {
         for (const c of targets) docker.action(c.id, act === 'pause' ? 'unpause' : 'start').catch(() => {});
       }, secs * 1000).unref();
@@ -298,7 +304,7 @@ const routes = {
     return {
       action: act,
       containers: targets.map((c) => c.name),
-      autoRecoverSec: Number(body.durationSec) || 30,
+      autoRecoverSec: chaosSecs(body.durationSec),
     };
   },
   // queda da dependência (LocalStack = "AWS" fora do ar)
@@ -313,10 +319,11 @@ const routes = {
   // mensagens envenenadas -> devem terminar na DLQ
   'POST /chaos/poison': async ({ body }) => {
     const queue = body.queue || 'cm-pedido-q';
-    for (let i = 0; i < (Number(body.count) || 1); i++)
+    const count = Math.min(Math.max(Number(body.count) || 1, 1), 20);
+    for (let i = 0; i < count; i++)
       await sqs.send(new SendMessageCommand({ QueueUrl: queueUrl(queue), MessageBody: '{"veneno": tru' }));
-    await journal('poison', { queue, count: body.count || 1 });
-    return { queue, sent: Number(body.count) || 1 };
+    await journal('poison', { queue, count });
+    return { queue, sent: count };
   },
   // rajada de carga na fila de NF (eventos sintéticos) -> observar autoscaling/backlog
   'POST /chaos/burst': async ({ body }) => {

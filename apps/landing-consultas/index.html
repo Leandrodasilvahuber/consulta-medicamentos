@@ -6,13 +6,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
   <title>Vitalis · Consulta médica online</title>
-  <base href="/" />
+  <base href="./" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="/"><img src="favicon.svg" alt="" /><span>Vitalis<br /><small>Farmácia &amp; Clínica</small></span></a>
-    <nav><a href="#agendar">Agendar</a><a href="/loja/">Farmácia</a><a href="/admin/paciente.html">Minha área</a><a href="/admin/">Backoffice</a></nav>
+    <a class="brand" href="./"><img src="favicon.svg" alt="" /><span>Vitalis<br /><small>Farmácia &amp; Clínica</small></span></a>
+    <nav><a href="#agendar">Agendar</a><a href="loja/">Farmácia</a><a href="admin/paciente.html">Minha área</a><a href="admin/">Backoffice</a></nav>
   </header>
   <section class="hero">
     <div class="hero-inner">
@@ -20,7 +20,7 @@
       <h1>Consulta online e sua <em>receita</em> sem sair de casa</h1>
       <p class="lead">Fale com um médico por vídeo, receba a receita digital e compre seus medicamentos na nossa farmácia.</p>
       <a class="cta" href="#agendar">Agendar consulta →</a>
-      <a class="cta ghost" href="/loja/">Já tenho receita</a>
+      <a class="cta ghost" href="loja/">Já tenho receita</a>
       <div class="trust"><span>✓ Médicos com CRM ativo</span><span>✓ Receita digital válida por 180 dias</span><span>✓ Farmacêutico responsável</span></div>
     </div>
   </section>
@@ -40,13 +40,13 @@
         <div class="card track"><h3>Acompanhamento</h3><ul id="log"></ul></div>
         <div class="card track" id="doctor" hidden style="margin-top:16px">
           <h3>🩺 Simulação do médico</h3>
-          <p class="hint">Finaliza a consulta e prescreve Amoxicilina 500mg (máx. 2 caixas) e Omeprazol 20mg (máx. 1). Também dá para fazer pela <a href="/admin/medico.html">área do médico</a>.</p>
+          <p class="hint">Finaliza a consulta e prescreve Amoxicilina 500mg (máx. 2 caixas) e Omeprazol 20mg (máx. 1). Também dá para fazer pela <a href="admin/medico.html">área do médico</a>.</p>
           <button class="btn" id="complete" type="button">Finalizar consulta e emitir receita</button>
         </div>
       </div>
     </div>
   </main>
-  <footer>Vitalis Farmácia &amp; Clínica · demonstração fictícia, sem valor médico ou comercial · <a href="/loja/">Farmácia</a> · <a href="/admin/">Backoffice</a></footer>
+  <footer>Vitalis Farmácia &amp; Clínica · demonstração fictícia, sem valor médico ou comercial · <a href="loja/">Farmácia</a> · <a href="admin/">Backoffice</a></footer>
   <script src="api.js"></script>
   <script>
     loadCms('consultas');
@@ -76,7 +76,7 @@
         out('Receita emitida — válida até ' + new Date(rx.expiresAt).toLocaleDateString('pt-BR'));
         localStorage.setItem('cm-rx', JSON.stringify({ prescriptionId: rx.pk, customerId: customer.id }));
         const li = document.createElement('li');
-        li.innerHTML = '<a href="/loja/"><b>Ir para a farmácia e comprar com esta receita →</b></a>';
+        li.innerHTML = '<a href="loja/"><b>Ir para a farmácia e comprar com esta receita →</b></a>';
         document.getElementById('log').appendChild(li);
       } catch (err) { out('Erro: ' + err.message); }
     };

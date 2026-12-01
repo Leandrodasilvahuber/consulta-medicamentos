@@ -1,0 +1,114 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >
+  Vitalis (consulta-medicamentos) na AWS: uma EC2 t3.small com a stack docker compose (env/aws.env),
+  atrás do CloudFront do site em www.leandrohuber.freeddns.org/medicamentos.
+  Sem SSH: o deploy é pelo SSM Run Command (deploy/enviar-ssm.sh). Sem Elastic IP: depois de um
+  stop/start rode deploy/sync-ip.sh. Stack: medicamentos (us-east-1).
+
+Parameters:
+  ImageId:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
+    Default: /aws/service/canonical/ubuntu/server/24.04/stable/current/amd64/hvm/ebs-gp3/ami-id
+  InstanceType:
+    Type: String
+    Default: t3.small
+  VpcId:
+    Type: AWS::EC2::VPC::Id
+    Default: vpc-083291bd0e67d9dd7
+  SubnetId:
+    Type: AWS::EC2::Subnet::Id
+    Default: subnet-0025bb1daab07c131
+  # Lista gerenciada da AWS com os IPs do CloudFront que falam com as origens
+  CloudFrontPrefixList:
+    Type: String
+    Default: pl-3b927c52
+
+Resources:
+  DeployBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub 'medicamentos-deploy-${AWS::AccountId}'
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: { SSEAlgorithm: AES256 }
+      LifecycleConfiguration:
+        Rules:
+          - Id: apaga-pacotes-antigos
+            Status: Enabled
+            ExpirationInDays: 7
+
+  # Só a porta 80 e só para o CloudFront: o admin da demo controla o Docker da instância
+  SecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupName: huber-medicamentos
+      GroupDescription: Vitalis (consulta-medicamentos) - porta 80 so para o CloudFront
+      VpcId: !Ref VpcId
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 80
+          ToPort: 80
+          SourcePrefixListId: !Ref CloudFrontPrefixList
+          Description: CloudFront
+      SecurityGroupEgress:
+        - IpProtocol: '-1'
+          CidrIp: 0.0.0.0/0
+
+  # Só o agente do SSM (o pacote chega por URL pré-assinada, sem acesso ao S3)
+  Ec2Role:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: medicamentos-ec2-ssm
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: { Service: ec2.amazonaws.com }
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore
+
+  Ec2InstanceProfile:
+    Type: AWS::IAM::InstanceProfile
+    Properties:
+      InstanceProfileName: medicamentos-ec2-ssm
+      Roles: [!Ref Ec2Role]
+
+  Instance:
+    Type: AWS::EC2::Instance
+    Properties:
+      ImageId: !Ref ImageId
+      InstanceType: !Ref InstanceType
+      SubnetId: !Ref SubnetId
+      SecurityGroupIds: [!Ref SecurityGroup]
+      IamInstanceProfile: !Ref Ec2InstanceProfile
+      MetadataOptions: { HttpTokens: required }
+      BlockDeviceMappings:
+        - DeviceName: /dev/sda1
+          Ebs: { VolumeSize: 20, VolumeType: gp3, Encrypted: true, DeleteOnTermination: true }
+      Tags:
+        - { Key: Name, Value: medicamentos }
+      UserData:
+        Fn::Base64: |
+          #!/bin/bash
+          set -e
+          # 2 GB de swap: o build do Strapi passa de 1 GB
+          fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile
+          echo '/swapfile none swap sw 0 0' >> /etc/fstab
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y docker.io docker-compose-v2 docker-buildx rsync curl
+          systemctl enable --now docker
+          mkdir -p /opt/medicamentos
+
+Outputs:
+  InstanceId:
+    Value: !Ref Instance
+  PublicDnsName:
+    Value: !GetAtt Instance.PublicDnsName
+  Bucket:
+    Value: !Ref DeployBucket

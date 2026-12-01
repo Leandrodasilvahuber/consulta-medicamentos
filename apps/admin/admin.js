@@ -12,15 +12,15 @@ const PAGES = [
 window.nav = function () {
   document.head.insertAdjacentHTML(
     'beforeend',
-    '<link rel="icon" href="/admin/favicon.svg" type="image/svg+xml" />' +
+    '<link rel="icon" href="favicon.svg" type="image/svg+xml" />' +
       '<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />',
   );
   const cur = location.pathname.split('/').pop() || 'index.html';
   document.body.insertAdjacentHTML(
     'afterbegin',
-    '<nav><a class="brand" href="/admin/"><img src="/admin/favicon.svg" alt="" />Vitalis · Backoffice</a>' +
-      PAGES.map(([h, t]) => `<a href="/admin/${h}" class="${h === cur ? 'on' : ''}">${t}</a>`).join('') +
-      '<a href="/" style="margin-left:auto">Landing consultas</a><a href="/loja/">Loja</a></nav>',
+    '<nav><a class="brand" href="./"><img src="favicon.svg" alt="" />Vitalis · Backoffice</a>' +
+      PAGES.map(([h, t]) => `<a href="${h}" class="${h === cur ? 'on' : ''}">${t}</a>`).join('') +
+      '<a href="../" style="margin-left:auto">Landing consultas</a><a href="../loja/">Loja</a></nav>',
   );
 };
 window.api = async function (path, body, key) {
@@ -31,7 +31,7 @@ window.api = async function (path, body, key) {
         body: JSON.stringify(body),
       }
     : {};
-  const r = await fetch('/api' + path, opts);
+  const r = await fetch('../api' + path, opts);
   const data = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(data.error || 'HTTP ' + r.status);
   return data;

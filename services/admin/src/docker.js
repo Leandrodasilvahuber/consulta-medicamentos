@@ -59,6 +59,6 @@ export async function stats(id) {
 }
 
 export const logs = async (id, tail = 200) =>
-  demux(await call('GET', `/containers/${id}/logs?stdout=true&stderr=true&tail=${tail}`, { raw: true }));
+  demux(await call('GET', `/containers/${id}/logs?stdout=true&stderr=true&tail=${Math.min(Math.max(Number(tail) || 200, 1), 2000)}`, { raw: true }));
 
 export const action = (id, verb) => call('POST', `/containers/${id}/${verb}`); // kill | restart | pause | unpause | stop | start

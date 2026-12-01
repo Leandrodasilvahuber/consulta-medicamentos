@@ -3,16 +3,16 @@
 <head>
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Área do Paciente</title>
-  <link rel="stylesheet" href="/admin/admin.css" />
+  <link rel="stylesheet" href="admin.css" />
 </head>
 <body>
-  <script src="/admin/admin.js"></script>
+  <script src="admin.js"></script>
   <script>nav();</script>
   <main>
     <h1>Área do Paciente</h1>
     <p class="sub">Tudo do paciente num só lugar: consultas, receitas e pedidos com NF e rastreio.</p>
     <div class="demo">Demo: selecione o paciente (em produção seria o usuário logado).</div>
-    <div class="row card"><label>Paciente</label><select id="who"></select><a class="muted" href="/">+ agendar nova consulta</a></div>
+    <div class="row card"><label>Paciente</label><select id="who"></select><a class="muted" href="../">+ agendar nova consulta</a></div>
     <div class="grid">
       <div class="card"><h2>Agendamentos e consultas</h2><div id="appts"></div></div>
       <div class="card"><h2>Minhas receitas</h2><div id="rxs"></div></div>
@@ -42,7 +42,7 @@
       $('#rxs').innerHTML = table(rxs, [
         ['Itens autorizados', (r) => r.items.map((i) => `${esc(i.sku)} (até ${i.maxQty})`).join('<br>')],
         ['Validade', (r) => (new Date(r.expiresAt) > new Date() ? badge('válida') : badge('vencida')) + ' ' + fmtDate(r.expiresAt).slice(0, 10)],
-        ['', (r) => `<a href="/loja/" onclick='localStorage.setItem("cm-rx", JSON.stringify({prescriptionId:"${r.pk}",customerId:"${id}"}))'>comprar</a>`],
+        ['', (r) => `<a href="../loja/" onclick='localStorage.setItem("cm-rx", JSON.stringify({prescriptionId:"${r.pk}",customerId:"${id}"}))'>comprar</a>`],
       ], 'Nenhuma receita ainda.');
       $('#orders').innerHTML = table(orders, [
         ['Data', (o) => fmtDate(o.createdAt)], ['Itens', (o) => (o.lines || []).map((l) => `${l.qty}× ${esc(l.name)}`).join('<br>')],

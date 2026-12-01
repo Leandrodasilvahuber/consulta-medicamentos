@@ -68,8 +68,9 @@ services:
 
   gateway:
     image: nginx:1.27-alpine
-    # portas só em 127.0.0.1: o admin controla o Docker, não pode ficar exposto na rede
-    ports: ['127.0.0.1:${GATEWAY_PORT:-8080}:80']
+    # portas só em 127.0.0.1: o admin controla o Docker, não pode ficar exposto na rede.
+    # Exceção: env/aws.env (EC2 atrás do CloudFront, security group só libera o CloudFront)
+    ports: ['${GATEWAY_BIND:-127.0.0.1}:${GATEWAY_PORT:-8080}:80']
     volumes:
       - ./infra/gateway/nginx.conf:/etc/nginx/conf.d/default.conf:ro
       - ./apps/landing-consultas:/usr/share/nginx/html/consultas:ro

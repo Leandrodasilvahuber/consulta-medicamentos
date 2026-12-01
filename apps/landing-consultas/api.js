@@ -7,7 +7,7 @@ window.api = async function (path, body) {
         body: JSON.stringify(body),
       }
     : {};
-  const r = await fetch('/api' + path, opts);
+  const r = await fetch('api' + path, opts);
   const data = await r.json();
   if (!r.ok) throw new Error(data.error || r.status);
   return data;
@@ -26,7 +26,7 @@ window.poll = async function (fn, ok, tries = 30) {
 };
 window.loadCms = async function (slug) {
   try {
-    const r = await fetch(`/cms/api/landing-pages?filters[slug][$eq]=${slug}`);
+    const r = await fetch(`cms/api/landing-pages?filters[slug][$eq]=${slug}`);
     const page = (await r.json()).data[0];
     if (!page) return;
     const safe = page.title.replace(

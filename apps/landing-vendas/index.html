@@ -6,13 +6,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
   <title>Vitalis · Farmácia online</title>
-  <base href="/loja/" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="/loja/"><img src="favicon.svg" alt="" /><span>Vitalis<br /><small>Farmácia online</small></span></a>
-    <nav><a href="#produtos">Medicamentos</a><a href="/">Agendar consulta</a><a href="/admin/paciente.html">Minha área</a><a href="/admin/">Backoffice</a></nav>
+    <a class="brand" href="./"><img src="favicon.svg" alt="" /><span>Vitalis<br /><small>Farmácia online</small></span></a>
+    <nav><a href="#produtos">Medicamentos</a><a href="../">Agendar consulta</a><a href="../admin/paciente.html">Minha área</a><a href="../admin/">Backoffice</a></nav>
   </header>
   <section class="hero">
     <div class="hero-inner">
@@ -20,7 +19,7 @@
       <h1>Seus <em>medicamentos</em> com receita, entregues em casa</h1>
       <p class="lead">Escolha o medicamento. Já tem receita? Finalize. Não tem? Consulte um médico online em minutos.</p>
       <a class="cta" href="#produtos">Ver medicamentos →</a>
-      <a class="cta ghost" href="/">Não tenho receita</a>
+      <a class="cta ghost" href="../">Não tenho receita</a>
       <div class="trust"><span>✓ Receita validada pelo farmacêutico</span><span>✓ Nota fiscal eletrônica</span><span>✓ Rastreio da entrega</span></div>
     </div>
   </section>
@@ -36,12 +35,12 @@
         <label>ID do paciente<input name="customerId" placeholder="preenchido após a consulta" required /></label>
         <label>ID da receita<input name="prescriptionId" placeholder="preenchido após a consulta" required /></label>
         <button class="btn">Comprar com minha receita</button>
-        <span class="muted">Sem receita? <a href="/">Agende sua consulta</a>. A venda é liberada só para o que o médico prescreveu, na quantidade da receita.</span>
+        <span class="muted">Sem receita? <a href="../">Agende sua consulta</a>. A venda é liberada só para o que o médico prescreveu, na quantidade da receita.</span>
       </form>
       <div class="card track"><h3>Acompanhamento do pedido</h3><ul id="log"></ul></div>
     </div>
   </main>
-  <footer>Vitalis Farmácia &amp; Clínica · demonstração fictícia, sem valor médico ou comercial · <a href="/">Consultas</a> · <a href="/admin/">Backoffice</a></footer>
+  <footer>Vitalis Farmácia &amp; Clínica · demonstração fictícia, sem valor médico ou comercial · <a href="../">Consultas</a> · <a href="../admin/">Backoffice</a></footer>
   <script src="api.js"></script>
   <script>
     loadCms('vendas');
