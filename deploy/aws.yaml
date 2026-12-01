@@ -8,9 +8,11 @@ Description: >
   Stack: medicamentos (us-east-1).
 
 Parameters:
+  # AMI fixa (Ubuntu 24.04 de dez/2026): o parâmetro "current" do SSM muda a cada imagem nova da
+  # Canonical, e trocar a AMI RECRIA a EC2 (foi o que aconteceu em 01/12/2026). Atualizar à mão, sabendo disso
   ImageId:
-    Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
-    Default: /aws/service/canonical/ubuntu/server/24.04/stable/current/amd64/hvm/ebs-gp3/ami-id
+    Type: AWS::EC2::Image::Id
+    Default: ami-0b9493369813fed42
   InstanceType:
     Type: String
     Default: t3.medium
