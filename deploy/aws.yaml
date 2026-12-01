@@ -111,7 +111,7 @@ Resources:
           }
 
   # Agente do SSM (o pacote chega por URL pré-assinada, sem acesso ao S3), imagens e segredos do
-  # Sigana e do teacher, e o aviso /demos/pronto para a DemosFunction
+  # Sigana e do teacher, e os avisos /demos/pronto e /demos/desligando para a DemosFunction
   Ec2Role:
     Type: AWS::IAM::Role
     Properties:
@@ -144,7 +144,9 @@ Resources:
                   - !Sub 'arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter/huber-sigana'
               - Effect: Allow
                 Action: ssm:PutParameter
-                Resource: !Sub 'arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter/demos/pronto'
+                Resource:
+                  - !Sub 'arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter/demos/pronto'
+                  - !Sub 'arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter/demos/desligando'
 
   Ec2InstanceProfile:
     Type: AWS::IAM::InstanceProfile
