@@ -6,6 +6,7 @@
 set -euo pipefail
 OCIOSO_MIN=${OCIOSO_MIN:-40}
 ESTADO=/run/demos-ocioso
+# shellcheck disable=SC2054 # a vírgula separa as portas do multiport, não elementos do array
 REGRA=(-p tcp -m multiport --dports 80,8080,8800,8804 --syn -m comment --comment demos-acesso)
 
 iptables -t mangle -C PREROUTING "${REGRA[@]}" 2>/dev/null || iptables -t mangle -I PREROUTING "${REGRA[@]}"
