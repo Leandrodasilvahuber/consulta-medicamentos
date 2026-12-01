@@ -10,6 +10,8 @@ out() { aws cloudformation describe-stacks --region "$REGION" --stack-name "$STA
   --query "Stacks[0].Outputs[?OutputKey=='$1'].OutputValue" --output text; }
 INSTANCE=$(out InstanceId)
 BUCKET=$(out Bucket)
+# EC2 demos fica parada sem uso: liga e espera ficar pronta antes do deploy (DEMOS_JA_LIGADA=1 pula)
+[ "${DEMOS_JA_LIGADA:-}" = 1 ] || bash "$(dirname "$0")/acordar-demos.sh"
 
 ID="$(date -u +%Y%m%dT%H%M%SZ)-$(git -C "$SRC" rev-parse --short HEAD 2>/dev/null || echo local)"
 CHAVE="releases/$ID.tgz"

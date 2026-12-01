@@ -35,4 +35,6 @@ fi
 grep -v -E 'Download|Extract|Pull|Waiting|Verifying|^#' "$LOG" | tail -25
 curl -fsS -m 5 http://localhost/medicamentos/api/venda/products >/dev/null && echo "API pelo prefixo /medicamentos: ok"
 docker image prune -f >/dev/null
+# EC2 demos (sob demanda): aviso de pronto no boot e desligamento por ociosidade
+bash "$SRC/deploy/demos/instalar-demos.sh"
 free -m | sed -n 1,3p

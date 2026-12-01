@@ -1,9 +1,11 @@
 AWSTemplateFormatVersion: '2010-09-09'
 Description: >
-  Vitalis (consulta-medicamentos) na AWS: uma EC2 t3.small com a stack docker compose (env/aws.env),
-  atrás do CloudFront do site em www.leandrohuber.freeddns.org/medicamentos.
-  Sem SSH: o deploy é pelo SSM Run Command (deploy/enviar-ssm.sh). Sem Elastic IP: depois de um
-  stop/start rode deploy/sync-ip.sh. Stack: medicamentos (us-east-1).
+  EC2 demos (sob demanda) na AWS: Vitalis (stack docker compose, env/aws.env, porta 80), Brasil Sativa
+  (cannabis-medicinal, 8080), Sigana (8800) e Maya/teacher (8804), atrás dos CloudFronts do site.
+  Fica parada sem uso: a DemosFunction do leandrohuber-site liga a máquina e mostra "Iniciando
+  servidor..." e aponta o CloudFront para o DNS atual; a própria EC2 se desliga sem acesso
+  (deploy/demos). Sem SSH: o deploy é pelo SSM Run Command (deploy/enviar-ssm.sh).
+  Stack: medicamentos (us-east-1).
 
 Parameters:
   ImageId:
@@ -11,7 +13,7 @@ Parameters:
     Default: /aws/service/canonical/ubuntu/server/24.04/stable/current/amd64/hvm/ebs-gp3/ami-id
   InstanceType:
     Type: String
-    Default: t3.small
+    Default: t3.medium
   VpcId:
     Type: AWS::EC2::VPC::Id
     Default: vpc-083291bd0e67d9dd7
@@ -42,7 +44,8 @@ Resources:
             Status: Enabled
             ExpirationInDays: 7
 
-  # Só a porta 80 e só para o CloudFront: o admin da demo controla o Docker da instância
+  # Só as portas das demos e só para o CloudFront: o admin da demo controla o Docker da instância.
+  # (GroupDescription fica a original: trocar recriaria o security group)
   SecurityGroup:
     Type: AWS::EC2::SecurityGroup
     Properties:
@@ -54,12 +57,28 @@ Resources:
           FromPort: 80
           ToPort: 80
           SourcePrefixListId: !Ref CloudFrontPrefixList
-          Description: CloudFront
+          Description: CloudFront - Vitalis
+        - IpProtocol: tcp
+          FromPort: 8080
+          ToPort: 8080
+          SourcePrefixListId: !Ref CloudFrontPrefixList
+          Description: CloudFront - Brasil Sativa
+        - IpProtocol: tcp
+          FromPort: 8800
+          ToPort: 8800
+          SourcePrefixListId: !Ref CloudFrontPrefixList
+          Description: CloudFront - Sigana
+        - IpProtocol: tcp
+          FromPort: 8804
+          ToPort: 8804
+          SourcePrefixListId: !Ref CloudFrontPrefixList
+          Description: CloudFront - Maya (teacher)
       SecurityGroupEgress:
         - IpProtocol: '-1'
           CidrIp: 0.0.0.0/0
 
-  # Só o agente do SSM (o pacote chega por URL pré-assinada, sem acesso ao S3)
+  # Agente do SSM (o pacote chega por URL pré-assinada, sem acesso ao S3), imagens e segredos do
+  # Sigana e do teacher, e o aviso /demos/pronto para a DemosFunction
   Ec2Role:
     Type: AWS::IAM::Role
     Properties:
@@ -72,6 +91,27 @@ Resources:
             Action: sts:AssumeRole
       ManagedPolicyArns:
         - arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore
+      Policies:
+        - PolicyName: demos
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: ecr:GetAuthorizationToken
+                Resource: '*'
+              - Effect: Allow
+                Action: [ecr:BatchGetImage, ecr:GetDownloadUrlForLayer, ecr:BatchCheckLayerAvailability]
+                Resource:
+                  - !Sub 'arn:${AWS::Partition}:ecr:${AWS::Region}:${AWS::AccountId}:repository/huber-teacher'
+                  - !Sub 'arn:${AWS::Partition}:ecr:${AWS::Region}:${AWS::AccountId}:repository/huber-sigana'
+              - Effect: Allow
+                Action: ssm:GetParametersByPath
+                Resource:
+                  - !Sub 'arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter/huber-teacher'
+                  - !Sub 'arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter/huber-sigana'
+              - Effect: Allow
+                Action: ssm:PutParameter
+                Resource: !Sub 'arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter/demos/pronto'
 
   Ec2InstanceProfile:
     Type: AWS::IAM::InstanceProfile
@@ -90,9 +130,11 @@ Resources:
       MetadataOptions: { HttpTokens: required }
       BlockDeviceMappings:
         - DeviceName: /dev/sda1
+          # 20 GB na criação; a migração (leandrohuber-site/scripts/migracao-custo) aumentou para 30 GB
+          # fora do stack (mudar aqui recriaria a EC2)
           Ebs: { VolumeSize: 20, VolumeType: gp3, Encrypted: true, DeleteOnTermination: true }
       Tags:
-        - { Key: Name, Value: medicamentos }
+        - { Key: Name, Value: demos }
       UserData:
         Fn::Base64: |
           #!/bin/bash
