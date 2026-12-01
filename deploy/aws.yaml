@@ -72,7 +72,13 @@ Resources:
       GroupDescription: Brasil Sativa na EC2 demos - porta 8080 so para o CloudFront
       VpcId: !Ref VpcId
       SecurityGroupIngress:
-        - { IpProtocol: tcp, FromPort: 8080, ToPort: 8080, SourcePrefixListId: !Ref CloudFrontPrefixList, Description: CloudFront }
+        - {
+            IpProtocol: tcp,
+            FromPort: 8080,
+            ToPort: 8080,
+            SourcePrefixListId: !Ref CloudFrontPrefixList,
+            Description: CloudFront,
+          }
 
   SiganaSecurityGroup:
     Type: AWS::EC2::SecurityGroup
@@ -81,7 +87,13 @@ Resources:
       GroupDescription: Sigana na EC2 demos - porta 8800 so para o CloudFront
       VpcId: !Ref VpcId
       SecurityGroupIngress:
-        - { IpProtocol: tcp, FromPort: 8800, ToPort: 8800, SourcePrefixListId: !Ref CloudFrontPrefixList, Description: CloudFront }
+        - {
+            IpProtocol: tcp,
+            FromPort: 8800,
+            ToPort: 8800,
+            SourcePrefixListId: !Ref CloudFrontPrefixList,
+            Description: CloudFront,
+          }
 
   TeacherSecurityGroup:
     Type: AWS::EC2::SecurityGroup
@@ -90,7 +102,13 @@ Resources:
       GroupDescription: Maya (teacher) na EC2 demos - porta 8804 so para o CloudFront
       VpcId: !Ref VpcId
       SecurityGroupIngress:
-        - { IpProtocol: tcp, FromPort: 8804, ToPort: 8804, SourcePrefixListId: !Ref CloudFrontPrefixList, Description: CloudFront }
+        - {
+            IpProtocol: tcp,
+            FromPort: 8804,
+            ToPort: 8804,
+            SourcePrefixListId: !Ref CloudFrontPrefixList,
+            Description: CloudFront,
+          }
 
   # Agente do SSM (o pacote chega por URL pré-assinada, sem acesso ao S3), imagens e segredos do
   # Sigana e do teacher, e o aviso /demos/pronto para a DemosFunction
@@ -140,7 +158,8 @@ Resources:
       ImageId: !Ref ImageId
       InstanceType: !Ref InstanceType
       SubnetId: !Ref SubnetId
-      SecurityGroupIds: [!Ref SecurityGroup, !Ref SativaSecurityGroup, !Ref SiganaSecurityGroup, !Ref TeacherSecurityGroup]
+      SecurityGroupIds:
+        [!Ref SecurityGroup, !Ref SativaSecurityGroup, !Ref SiganaSecurityGroup, !Ref TeacherSecurityGroup]
       IamInstanceProfile: !Ref Ec2InstanceProfile
       MetadataOptions: { HttpTokens: required }
       BlockDeviceMappings:

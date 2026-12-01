@@ -287,7 +287,8 @@ const routes = {
   'POST /chaos/container': async ({ body }) => {
     // o verbo vai direto para a API do Docker (POST /containers/<id>/<verbo>): só os do laboratório
     const act = body.action || 'kill';
-    if (!CHAOS_ACTIONS.includes(act)) throw new HttpError(422, `ação inválida: use ${CHAOS_ACTIONS.join(', ')}`);
+    if (!CHAOS_ACTIONS.includes(act))
+      throw new HttpError(422, `ação inválida: use ${CHAOS_ACTIONS.join(', ')}`);
     const targets = await pickContainers(body.service, body.which);
     for (const c of targets) await docker.action(c.id, act);
     if (act === 'pause' || act === 'stop' || act === 'kill') {
