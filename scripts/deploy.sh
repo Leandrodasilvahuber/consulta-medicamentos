@@ -23,7 +23,11 @@ if [ -n "${IMAGE:-}" ]; then
   docker pull -q "$IMAGE"
   dc up -d --no-build --remove-orphans "${services[@]}"
 else
-  dc up -d --build --remove-orphans "${services[@]}"
+  # Todos os serviços Node usam a mesma imagem: build uma vez só. Com "up --build" os ~11 builds da
+  # mesma tag rodam em paralelo e colidem ("image ... already exists"), como numa EC2 nova
+  docker build -q -t consulta-medicamentos:local . >/dev/null
+  if [ ${#services[@]} -eq 0 ] || printf '%s\n' "${services[@]}" | grep -qx strapi; then dc build -q strapi; fi
+  dc up -d --no-build --remove-orphans "${services[@]}"
 fi
 
 echo -n "▶ aguardando a API"
