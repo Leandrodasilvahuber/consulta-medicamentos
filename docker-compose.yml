@@ -21,6 +21,7 @@ x-node: &node
 services:
   localstack:
     image: localstack/localstack:3.8
+    restart: unless-stopped
     ports: ['127.0.0.1:${LOCALSTACK_PORT:-4566}:4566']
     environment:
       SERVICES: events,sqs,dynamodb,s3,ec2,autoscaling,cloudwatch,iam,sts
@@ -68,6 +69,7 @@ services:
 
   gateway:
     image: nginx:1.27-alpine
+    restart: unless-stopped
     # portas só em 127.0.0.1: o admin controla o Docker, não pode ficar exposto na rede.
     # Exceção: env/aws.env (EC2 atrás do CloudFront, security group só libera o CloudFront)
     ports: ['${GATEWAY_BIND:-127.0.0.1}:${GATEWAY_PORT:-8080}:80']
@@ -81,6 +83,7 @@ services:
 
   postgres:
     image: postgres:16-alpine
+    restart: unless-stopped
     environment: { POSTGRES_USER: cm, POSTGRES_PASSWORD: cm }
     volumes:
       - ./infra/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
