@@ -19,6 +19,19 @@ checa() {
   return $falta
 }
 
+# No boot o Docker sobe tudo junto, sem esperar a LocalStack recriar filas/tabelas (init/ready.d, sem
+# persistência). Para cada projeto com LocalStack: espera o init terminar e reinicia os serviços do app
+for ls in $(docker ps -a --format '{{.Names}}' | grep -E 'localstack'); do
+  proj=$(docker inspect -f '{{index .Config.Labels "com.docker.compose.project"}}' "$ls")
+  for _ in $(seq 1 120); do
+    docker exec "$ls" curl -s localhost:4566/_localstack/init/ready 2>/dev/null | grep -q '"completed": true' && break
+    sleep 5
+  done
+  docker ps --filter "label=com.docker.compose.project=$proj" --format '{{.Names}}' \
+    | grep -vE 'localstack|postgres|gateway|zabbix' | xargs -r docker restart >/dev/null
+  echo "demos-pronto: $proj reiniciado depois da LocalStack pronta"
+done
+
 for _ in $(seq 1 180); do
   checa && break
   sleep 5
