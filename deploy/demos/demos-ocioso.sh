@@ -1,6 +1,6 @@
 #!/bin/bash
 # EC2 demos (sob demanda): roda a cada minuto (demos-ocioso.timer). Conta as conexões novas nas portas
-# das demos (80 Vitalis, 8080 Brasil Sativa, 8800 Sigana, 8804 Maya) por uma regra de contagem do
+# das demos (80 Consultas, 8080 Brasil Sativa, 8800 Sigana, 8804 Maya) por uma regra de contagem do
 # iptables; sem nenhuma por OCIOSO_MIN minutos, desliga a máquina (shutdown = stop na EC2).
 # Não desliga nos primeiros 30 min, nem com um deploy do SSM em andamento.
 # Antes de desligar grava /demos/desligando no SSM: a DemosFunction devolve as rotas do CloudFront

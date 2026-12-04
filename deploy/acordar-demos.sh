@@ -2,10 +2,10 @@
 # Acorda a EC2 demos (sob demanda) e espera ela ficar pronta, pela mesma rota pública que a página
 # "Iniciando servidor..." usa (DemosFunction do leandrohuber-site): não precisa de permissão para ligar
 # a EC2. Pronto = a rota já responde da própria demo (sem o cabeçalho x-demos) ou estado "pronto".
-# Uso: deploy/acordar-demos.sh [url-do-__acordar]   (padrão: a do Vitalis)
+# Uso: deploy/acordar-demos.sh [url-do-__acordar]   (padrão: a do Consultas)
 # Outros repositórios (teacher, sigana, cannabis-medicinal) usam uma cópia deste arquivo.
 set -euo pipefail
-URL=${1:-https://www.leandrohuber.freeddns.org/medicamentos/__acordar}
+URL=${1:-https://www.leandrohuber.freeddns.org/consultas/__acordar}
 LIMITE_S=${LIMITE_S:-900}
 inicio=$(date +%s)
 anterior=

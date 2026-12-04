@@ -12,7 +12,7 @@ ok() { curl -fsS -o /dev/null -m 3 "$1"; }
 
 checa() {
   local falta=0
-  if presente consulta-medicamentos-aws-gateway; then ok http://localhost/medicamentos/api/venda/products || falta=1; fi
+  if presente consulta-medicamentos-aws-gateway; then ok http://localhost/consultas/api/venda/products || falta=1; fi
   if presente cannabis-medicinal-gateway; then ok http://localhost:8080/health || falta=1; fi
   if presente '^sigana$'; then ok http://localhost:8800/sigana/healthz || falta=1; fi
   if presente '^teacher$'; then ok http://localhost:8804/healthz || falta=1; fi

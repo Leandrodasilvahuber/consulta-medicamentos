@@ -18,7 +18,7 @@ window.nav = function () {
   const cur = location.pathname.split('/').pop() || 'index.html';
   document.body.insertAdjacentHTML(
     'afterbegin',
-    '<nav><a class="brand" href="./"><img src="favicon.svg" alt="" />Vitalis · Backoffice</a>' +
+    '<nav><a class="brand" href="./"><img src="favicon.svg" alt="" />Consultas · Backoffice</a>' +
       PAGES.map(([h, t]) => `<a href="${h}" class="${h === cur ? 'on' : ''}">${t}</a>`).join('') +
       '<a href="../" style="margin-left:auto">Landing consultas</a><a href="../loja/">Loja</a></nav>',
   );

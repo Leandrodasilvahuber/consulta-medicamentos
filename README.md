@@ -1,4 +1,4 @@
-# Vitalis Farmácia & Clínica: POC event-driven (LocalStack)
+# Consultas · Farmácia & Clínica: POC event-driven (LocalStack)
 
 Demo **mínima e 100% fake** (pagamento, telemedicina, NF e transportadora são simulados) de um sistema de
 consulta → receita → venda → pedido → pagamento → NF → entrega, com microserviços Node.js orientados a eventos,
@@ -13,7 +13,7 @@ bash scripts/e2e.sh    # fluxo ponta a ponta
 bash scripts/chaos-experiments.sh   # laboratório de caos via CLI
 ```
 
-**Atalho na área de trabalho (Linux/GNOME):** `bash scripts/install-desktop.sh` cria o ícone "Vitalis Farmácia & Clínica (LocalStack)".
+**Atalho na área de trabalho (Linux/GNOME):** `bash scripts/install-desktop.sh` cria o ícone "Consultas · Farmácia & Clínica (LocalStack)".
 Ele sobe a stack, espera ficar pronta e abre o backoffice. Clique com o botão direito para "Parar a stack" ou "Abrir backoffice".
 Também dá para usar `scripts/start.sh` e `scripts/stop.sh` direto.
 
@@ -74,7 +74,7 @@ Os dois ambientes podem rodar ao mesmo tempo na mesma máquina, porque o nome do
 bash scripts/deploy.sh dev     # sobe dev com build local + smoke test e2e
 bash scripts/deploy.sh prod    # idem para prod
 bash scripts/stop.sh prod      # para um ambiente
-IMAGE=ghcr.io/leandrodasilvahuber/consulta-medicamentos:prod bash scripts/deploy.sh prod   # usa a imagem publicada
+IMAGE=ghcr.io/leandrodasilvahuber/consultas:prod bash scripts/deploy.sh prod   # usa a imagem publicada
 ```
 
 **Fluxo:** feature → PR para `develop` → merge (deploy em dev) → PR `develop` → `main` → merge → aprovação → deploy em prod.

@@ -33,7 +33,7 @@ if ! COMPOSE_PROGRESS=plain SKIP_E2E=1 bash scripts/deploy.sh aws > "$LOG" 2>&1;
   exit 1
 fi
 grep -v -E 'Download|Extract|Pull|Waiting|Verifying|^#' "$LOG" | tail -25
-curl -fsS -m 5 http://localhost/medicamentos/api/venda/products >/dev/null && echo "API pelo prefixo /medicamentos: ok"
+curl -fsS -m 5 http://localhost/consultas/api/venda/products >/dev/null && echo "API pelo prefixo /consultas: ok"
 docker image prune -f >/dev/null
 # EC2 demos (sob demanda): aviso de pronto no boot e desligamento por ociosidade
 bash "$SRC/deploy/demos/instalar-demos.sh"

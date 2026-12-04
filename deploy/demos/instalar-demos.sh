@@ -1,6 +1,6 @@
 #!/bin/bash
 # Instala (idempotente) os serviços da EC2 demos: aviso de pronto no boot e desligamento por ociosidade.
-# Chamado pelo deploy/instalar.sh a cada deploy do Vitalis; pode rodar sozinho (como root).
+# Chamado pelo deploy/instalar.sh a cada deploy do Consultas; pode rodar sozinho (como root).
 set -euo pipefail
 D=$(cd "$(dirname "$0")" && pwd)
 command -v aws >/dev/null || [ -x /snap/bin/aws ] || snap install aws-cli --classic >/dev/null

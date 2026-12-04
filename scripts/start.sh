@@ -11,12 +11,12 @@ set -a
 . "env/$ENV_NAME.env"
 set +a
 G='\033[1;36m'; L='\033[0;96m'; N='\033[0m'
-notify() { command -v notify-send >/dev/null && notify-send -i "$PWD/assets/icon.svg" "Vitalis" "$1" || true; }
+notify() { command -v notify-send >/dev/null && notify-send -i "$PWD/assets/icon.svg" "Consultas" "$1" || true; }
 
 printf "%b" "$G"
 cat <<'ART'
         ██████
-        ██████        Vitalis · Farmácia & Clínica
+        ██████        Consultas · Farmácia & Clínica
   ██████████████████  stack event-driven na LocalStack
   ██████████████████
         ██████

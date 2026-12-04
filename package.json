@@ -1,5 +1,5 @@
 {
-  "name": "consulta-medicamentos",
+  "name": "consultas",
   "private": true,
   "version": "0.1.0",
   "description": "POC event-driven: consulta -> receita -> venda -> pedido -> pagamento -> NF -> entrega (LocalStack)",
